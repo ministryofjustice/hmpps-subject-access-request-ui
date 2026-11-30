@@ -18,6 +18,8 @@ describe('validateDateFrom', () => {
       { input: '01/a/2022', expected: errors.valid },
       { input: '01/01/a', expected: errors.valid },
       { input: '01/01/2150', expected: errors.future },
+      { input: '18/11/202', expected: errors.valid },
+      { input: '18/11/20222', expected: errors.valid },
     ]
     testCases.forEach(testCase => {
       const actual = InputsValidation.validateDateRange(testCase.input, '')
