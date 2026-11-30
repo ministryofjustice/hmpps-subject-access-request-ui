@@ -58,7 +58,11 @@ export default class InputsValidation {
     // Validate that the input date matches the parsed date exactly
     // This test is useful to catch eg. out of range days/months
     const parsedDate = new Date(dateYear, dateMonth - 1, dateDay)
-    if (parsedDate.toLocaleDateString('en-gb', { dateStyle: 'short' }) !== inputDate) {
+    // The year must be exactly 4 digits
+    if (
+      !/^\d{4}$/.test(dateYearString) ||
+      parsedDate.toLocaleDateString('en-gb', { dateStyle: 'short' }) !== inputDate
+    ) {
       throw new ValidationError(`${fieldName} must be a valid date`)
     }
     // Validate that parsed date is not in the future
