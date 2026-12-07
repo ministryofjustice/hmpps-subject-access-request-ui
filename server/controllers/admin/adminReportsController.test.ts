@@ -148,7 +148,7 @@ describe('getAdminSummary', () => {
               status: 'Pending',
               sarCaseReference: 'caseRef1',
               subjectId: 'A123456',
-              dateOfRequest: '12/03/2024 13:52',
+              dateOfRequest: '2024-03-12T13:52:40.14177',
               durationHumanReadable: '1d',
               appInsightsEventsUrl: 'appInsights',
             },
@@ -157,7 +157,7 @@ describe('getAdminSummary', () => {
               status: 'Completed',
               sarCaseReference: 'caseRef2',
               subjectId: 'X718253',
-              dateOfRequest: '12/03/2023 13:52',
+              dateOfRequest: '2023-03-12T13:52:40.14177',
               durationHumanReadable: null,
               appInsightsEventsUrl: 'appInsights',
             },
@@ -166,7 +166,7 @@ describe('getAdminSummary', () => {
               status: 'Completed',
               sarCaseReference: 'caseRef3',
               subjectId: 'A123456',
-              dateOfRequest: '12/03/2022 13:52',
+              dateOfRequest: '2022-03-12T13:52:40.14177',
               durationHumanReadable: null,
               appInsightsEventsUrl: 'appInsights',
             },
@@ -311,18 +311,12 @@ describe('getAdminSummary', () => {
       expect(response[0]).toHaveProperty('durationHumanReadable', null)
     })
 
-    test.each([
-      ['2024-01-15T13:52:40.14177', '15/01/2024 13:52'],
-      ['2024-07-15T13:52:40.14177', '15/07/2024 13:52'],
-      ['2026-10-14T09:26:21.734394', '14/10/2026 09:26'],
-    ])(
-      'preserves the request date and time when no timezone offset is provided: %s',
-      (requestDateTime, dateOfRequest) => {
-        const response = AdminReportsController.getSarSummaryList([{ ...subjectAccessRequests[0], requestDateTime }])
+    test('passes the raw request date through for formatting and sorting in the view', () => {
+      const requestDateTime = '2024-01-15T13:52:40.14177'
+      const response = AdminReportsController.getSarSummaryList([{ ...subjectAccessRequests[0], requestDateTime }])
 
-        expect(response[0].dateOfRequest).toBe(dateOfRequest)
-      },
-    )
+      expect(response[0].dateOfRequest).toBe(requestDateTime)
+    })
 
     test('getSarSummaryList returns list of SARs with summary information for display', async () => {
       const condensedSarList = [
@@ -331,7 +325,7 @@ describe('getAdminSummary', () => {
           status: 'Pending',
           sarCaseReference: 'caseRef1',
           subjectId: 'A123456',
-          dateOfRequest: '12/03/2024 13:52',
+          dateOfRequest: '2024-03-12T13:52:40.14177',
           durationHumanReadable: '1d',
           appInsightsEventsUrl: 'appInsights',
         },
@@ -340,7 +334,7 @@ describe('getAdminSummary', () => {
           status: 'Completed',
           sarCaseReference: 'caseRef2',
           subjectId: 'X718253',
-          dateOfRequest: '12/03/2023 13:52',
+          dateOfRequest: '2023-03-12T13:52:40.14177',
           durationHumanReadable: null,
           appInsightsEventsUrl: 'appInsights',
         },
@@ -349,7 +343,7 @@ describe('getAdminSummary', () => {
           status: 'Completed',
           sarCaseReference: 'caseRef3',
           subjectId: 'A123456',
-          dateOfRequest: '12/03/2022 13:52',
+          dateOfRequest: '2022-03-12T13:52:40.14177',
           durationHumanReadable: null,
           appInsightsEventsUrl: 'appInsights',
         },

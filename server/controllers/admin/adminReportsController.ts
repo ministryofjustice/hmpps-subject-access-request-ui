@@ -2,7 +2,6 @@ import type { Request, Response } from 'express'
 import type { AdminReport } from '../../@types/report'
 import type { AdminSubjectAccessRequest } from '../../@types/subjectAccessRequest'
 import { audit, AuditEvent } from '../../audit'
-import { formatReportDateTime } from '../../utils/dateHelpers'
 import reportService from '../../services/report'
 
 export const RESULTS_PER_PAGE = 50
@@ -55,7 +54,7 @@ export default class AdminReportsController {
   static getSarSummaryList(subjectAccessRequests: AdminSubjectAccessRequest[]): AdminReport[] {
     return subjectAccessRequests.map(subjectAccessRequest => ({
       uuid: subjectAccessRequest.id.toString(),
-      dateOfRequest: formatReportDateTime(subjectAccessRequest.requestDateTime),
+      dateOfRequest: subjectAccessRequest.requestDateTime,
       sarCaseReference: subjectAccessRequest.sarCaseReferenceNumber,
       subjectId: subjectAccessRequest.nomisId || subjectAccessRequest.ndeliusCaseReferenceId,
       status: subjectAccessRequest.status.toString(),
