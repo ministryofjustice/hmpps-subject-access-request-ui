@@ -245,6 +245,37 @@ test.describe('Admin Reports', () => {
     await expect(reportsPage.reportsTableRow()).toContainText('12/03/2022')
   })
 
+  test('Renders the date of request for every report in dd/mm/yyyy hh:mm format', async ({ page }) => {
+    await login(page, { roles: [ADMIN_ROLE] })
+    await page.goto('/admin/reports')
+    const reportsPage = await verifyOnPage(page, AdminReportsPage)
+
+    await expect(reportsPage.requestDateCell(0)).toHaveText('12/03/2024 13:52')
+    await expect(reportsPage.requestDateCell(1)).toHaveText('12/03/2023 13:52')
+    await expect(reportsPage.requestDateCell(2)).toHaveText('12/03/2022 13:52')
+  })
+
+  test('Sorts date of request chronologically rather than by the displayed text', async ({ page }) => {
+    // 25/12/2021 sorts after 12/03/2022 as text, but is the earliest date chronologically
+    await sarAdminApi.stubGetSubjectAccessRequestAdminSummary(200, undefined, {
+      requestDateTime: '2021-12-25T09:05:00.000000',
+    })
+    await login(page, { roles: [ADMIN_ROLE] })
+    await page.goto('/admin/reports')
+    const reportsPage = await verifyOnPage(page, AdminReportsPage)
+
+    // the table is initially sorted newest first
+    await expect(reportsPage.requestDateCell(0)).toHaveText('12/03/2023 13:52')
+    await expect(reportsPage.requestDateCell(1)).toHaveText('12/03/2022 13:52')
+    await expect(reportsPage.requestDateCell(2)).toHaveText('25/12/2021 09:05')
+
+    await reportsPage.sortByDateButton.click()
+
+    await expect(reportsPage.requestDateCell(0)).toHaveText('25/12/2021 09:05')
+    await expect(reportsPage.requestDateCell(1)).toHaveText('12/03/2022 13:52')
+    await expect(reportsPage.requestDateCell(2)).toHaveText('12/03/2023 13:52')
+  })
+
   test('Can navigate to request details', async ({ page }) => {
     await login(page, { roles: [ADMIN_ROLE] })
     await page.goto('/admin/reports')
